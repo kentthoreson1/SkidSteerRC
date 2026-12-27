@@ -43,6 +43,7 @@ explicitly answered by the owner and can be changed. Change them here first, the
 | 14 | `TEST_MODE` setting: when on, nothing moves and motor commands are printed to the Serial Monitor | Kids can develop with the car unplugged |
 | 15 | Audience: kids about **12**, first-time coders | Sets the coding rules in [AGENTS.md](../AGENTS.md) |
 | 16 | Phones and tablets: **iPhone, Android, and probably iPad** | Page must work in Safari and Chrome, landscape, multi-touch |
+| 17 | **Captive portal:** joining the Wi-Fi pops up the drive page automatically, and typing any web address in a browser lands on it. See [section 9.1](#91-captive-portal) | Kids should never have to type `192.168.4.1` |
 
 **Open Wi-Fi risk (owner chose no password):** anyone nearby can join the hotspot. The one-driver rule means the
 first connected phone owns the car and a stranger gets `BUSY`, but a stranger could connect first if the car is
@@ -117,19 +118,22 @@ The software is the first line, not the only one.
 `loop()` repeats forever. Each pass:
 
 ```
-1. Listen for the phone            -> network:  readMessagesFromPhone()
-2. Check the connection is alive   -> safety:   checkForLostConnection()
-3. Run the power-on sequence       -> power:    updatePowerSequence()
-4. Decide what each side should do -> motors:   (see section 6)
-5. Send it to the motor controller -> motors:   driveMotors()
-6. Tell the phone how we are doing -> network:  sendStatusToPhone()  (4 times a second)
+1. Answer web page requests       -> captive_portal: handleWebRequests()
+2. Listen for the phone            -> network:  readMessagesFromPhone()
+3. Check the connection is alive   -> safety:   checkForLostConnection()
+4. Run the power-on sequence       -> power:    updatePowerSequence()
+5. Decide what each side should do -> motors:   (see section 6)
+6. Send it to the motor controller -> motors:   driveMotors()
+7. Tell the phone how we are doing -> network:  sendStatusToPhone()  (4 times a second)
 ```
 
 Rules for the loop:
 
 - **Never use `delay()` longer than 5 ms** anywhere. The loop must run hundreds of times a second so the car can
   react. Use the pattern "has enough time passed?" with `millis()` instead (examples in the code).
-- Steps 4 and 5 run every **20 ms** (50 times a second).
+- Steps 5 and 6 run every **20 ms** (50 times a second).
+- Step 1 (`handleWebRequests()`) answers the web server **and** the captive-portal DNS server. Both are
+  non-blocking: they only do work if a request is waiting.
 - Every step is a small function with a clear name.
 
 ## 6. From slider to motor
@@ -207,7 +211,9 @@ The motors may only move in the **ON** state. In every other state the target sp
 ## 8. Phone to car messages
 
 Plain text, parts separated by commas. A WebSocket on port 81 is used. The page connects to
-`ws://192.168.4.1:81`.
+`ws://<address the page was loaded from>:81` (in JavaScript: `"ws://" + location.hostname + ":81"`), which is
+`ws://192.168.4.1:81` on the car's own Wi-Fi. The address is **not** hard-coded, so it also works if the car's
+address is changed in `config.h`.
 
 ### Phone to car
 
@@ -264,6 +270,69 @@ screen), CSS (how it looks), JavaScript (what it does).
 - iPhones may say "No internet connection" on the car's Wi-Fi and try to jump back to cellular. The guide tells
   drivers to choose "Keep Trying Wi-Fi" / turn cellular data off. If the phone switches away, the car stops (S2).
 
+### 9.1 Captive portal
+
+Goal: join the `SkidSteerRC` Wi-Fi and the drive page opens by itself. Typing any address (even `google.com`) also
+lands on the drive page.
+
+How it works (two small pieces, both inside the ESP32):
+
+```mermaid
+sequenceDiagram
+    participant P as Phone
+    participant D as ESP32 DNS server (port 53)
+    participant W as ESP32 web server (port 80)
+    P->>P: Joins SkidSteerRC Wi-Fi
+    P->>D: "Where is connectivitycheck.gstatic.com?"
+    D-->>P: "192.168.4.1" (every name gets the car's address)
+    P->>W: GET /generate_204 (is there internet?)
+    W-->>P: 302 redirect to http://192.168.4.1/
+    P->>P: "Sign in to network" popup opens
+    P->>W: GET / (the drive page)
+    W-->>P: the web page
+    P->>W: WebSocket to port 81
+```
+
+1. **DNS server** (the `DNSServer` library that comes with the ESP32 board package): answers every name lookup with
+   the car's own address. So any web address the phone tries goes to the car.
+2. **Web server catch-all** (`onNotFound`): any page the car does not know is answered with a redirect to
+   `http://192.168.4.1/`. Phones check for internet by asking for a known address
+   (for example `/generate_204` on Android, `/hotspot-detect.html` on iPhone and iPad, `/connecttest.txt` on
+   Windows). Getting the redirect instead of the expected answer is what tells the phone "this is a sign-in page".
+
+Known probe addresses, all answered with the redirect (the list is in `captive_portal.cpp` and easy to extend):
+
+| Platform | Probe address(es) |
+|----------|-------------------|
+| Android, Chrome | `/generate_204`, `/gen_204` |
+| iPhone, iPad, Mac | `/hotspot-detect.html`, `/library/test/success.html` |
+| Windows | `/connecttest.txt`, `/ncsi.txt`, `/redirect` |
+| Firefox | `/canonical.html`, `/success.txt` |
+
+Rules for the captive portal:
+
+- **Probe requests are not drivers.** Only a WebSocket connection can become the driver, so a phone that merely
+  asks "is there internet?" can never take over the car, block the real driver, or keep the car "alive". Only `D`
+  messages count as alive (see section 8).
+- **Safety does not depend on the popup.** The popup browser may be closed by the phone at any time (for example when
+  the screen locks). That just means no more `D` messages, and the car brakes (S2). Nothing new to handle.
+- **Redirects go to the IP address**, never to a name, so the page and the WebSocket always use the same address.
+- Port 81 (WebSocket) is not touched by the captive portal.
+- `CAPTIVE_PORTAL_ENABLED` in `config.h` can switch the whole thing off. The page still works at
+  `http://192.168.4.1`.
+
+Known limits (documented so nobody is surprised):
+
+- **iPhone/iPad:** the sign-in popup is a small "mini browser". It works, but it can be fussy with multi-touch or may
+  close when the screen dims. If the sliders misbehave, the guide tells drivers to tap **Open in Safari** (or just
+  open Safari and go to `http://192.168.4.1`).
+- **Android:** a "Sign in to network" notification appears. Some phones need a tap on it. Some Android versions
+  disconnect from a Wi-Fi with "no internet"; the guide says to choose "Stay connected".
+- The popup can appear again every time the phone rejoins the Wi-Fi. That is normal.
+- Phones with "Private DNS" or a VPN on may skip the check. They can still use `http://192.168.4.1`.
+- **No `https`.** A phone cannot be redirected from an `https://` address. Only `http://` addresses (and the
+  automatic popup) work. This is a limit of every captive portal.
+
 ## 10. Saved settings
 
 Only one setting is saved so far: **max speed**. It is stored in the ESP32's flash with the built-in
@@ -286,7 +355,8 @@ firmware/
     pins.h              which ESP32 pin goes where (matches docs/wiring.md)
     car.h               the table of contents: every function and shared value, in one place
     shared_values.cpp   the shared values themselves (target speeds, power state, ...)
-    network.cpp         Wi-Fi hotspot, web server, WebSocket, messages
+    network.cpp         Wi-Fi hotspot, WebSocket, messages
+    captive_portal.cpp  web server, DNS server, "open the drive page automatically"
     safety.cpp          timeouts and emergency stop
     power.cpp           POWER ON / OFF sequence (contactors)
     motors.cpp          speed to motor controller pins
@@ -309,7 +379,8 @@ Function names (the "map" the guide and the code share; keep them stable):
 | File | Functions |
 |------|-----------|
 | `main.cpp` | `setup()`, `loop()` |
-| `network.cpp` | `startWifiHotspot()`, `startWebServer()`, `readMessagesFromPhone()`, `handleDriveMessage()`, `handlePowerMessage()`, `handleSettingsMessage()`, `sendStatusToPhone()` |
+| `network.cpp` | `startWifiHotspot()`, `startWebSocket()`, `readMessagesFromPhone()`, `handleDriveMessage()`, `handlePowerMessage()`, `handleSettingsMessage()`, `sendStatusToPhone()` |
+| `captive_portal.cpp` | `startWebServer()`, `startCaptivePortal()`, `handleWebRequests()`, `sendDrivePage()`, `redirectToDrivePage()` |
 | `safety.cpp` | `checkForLostConnection()`, `stopEverything()` |
 | `power.cpp` | `setupPower()`, `requestPowerOn()`, `requestPowerOff()`, `updatePowerSequence()`, `isPowerOn()` |
 | `motors.cpp` | `setupMotors()`, `calculateMotorTargets()`, `driveMotors()`, `setOneMotor()`, `brakeAllMotors()` |
@@ -317,8 +388,8 @@ Function names (the "map" the guide and the code share; keep them stable):
 | `saved.cpp` | `loadSavedSettings()`, `saveMaxSpeed()` |
 
 Libraries (`platformio.ini`): board `esp32dev`, framework `arduino`, and **WebSockets by Markus Sattler**
-(`links2004/WebSockets`) as the only extra library. The web server (`WebServer`), `WiFi` and `Preferences` come with
-the ESP32 board package. Adding another library needs the owner's approval.
+(`links2004/WebSockets`) as the only extra library. The web server (`WebServer`), `DNSServer`, `WiFi` and
+`Preferences` come with the ESP32 board package. Adding another library needs the owner's approval.
 
 ## 12. Settings in `config.h`
 
@@ -326,6 +397,8 @@ the ESP32 board package. Adding another library needs the owner's approval.
 |------|---------|---------|
 | `TEST_MODE` | `true` until bench testing is done | `true` = nothing moves, motor commands print to the Serial Monitor |
 | `WIFI_NAME` / `WIFI_PASSWORD` | `SkidSteerRC` / empty (open network) | Car's hotspot. A password needs 8+ characters; empty means no password |
+| `CAR_IP_ADDRESS` | `192.168.4.1` | The car's address on its own Wi-Fi (the ESP32 default) |
+| `CAPTIVE_PORTAL_ENABLED` | `true` | `true` = the drive page pops up by itself and every web address leads to it |
 | `DEFAULT_MAX_SPEED_PERCENT` | 30 | Used until a max speed is saved |
 | `LOWEST_MAX_SPEED_PERCENT` | 10 | Settings cannot go below this |
 | `CONNECTION_TIMEOUT_MS` | 300 | No drive message for this long = brake |
@@ -371,5 +444,10 @@ There is no automatic test system. Use this list. Wheels off the ground, first w
 | 14 | Press the STOP button while driving | Both sides brake and power turns off |
 | 15 | **Bench (wheels up):** release a slider at speed | Wheel spins down freely (coast). If it stops hard, the controller brakes at 0 % duty. Note it in this document |
 | 16 | Test on an iPhone, an Android phone and an iPad | Both sliders work together; the page does not zoom or scroll |
+| 17 | Join `SkidSteerRC` on an iPhone, an Android phone and an iPad | The sign-in popup opens the drive page by itself |
+| 18 | In a normal browser, type `http://example.com` while on the car's Wi-Fi | You land on the drive page |
+| 19 | Phone A is driving. Phone B joins the Wi-Fi and its popup opens | Phone A keeps control; B gets `BUSY` only if it opens the sliders; no brake or stutter on A |
+| 20 | Close the popup while driving | Car brakes within 300 ms (same as test 3) |
+| 21 | Set `CAPTIVE_PORTAL_ENABLED` to `false` | No popup, but `http://192.168.4.1` still works |
 
 Safety tests 1 to 6, 11 and 14 must pass before every driving day.

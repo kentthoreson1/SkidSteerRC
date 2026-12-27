@@ -25,7 +25,8 @@ firmware/src/
   pins.h            Which wire goes to which ESP32 pin
   car.h             The table of contents: a list of every function
   shared_values.cpp The values the files share (like how fast the left side should go)
-  network.cpp       Wi-Fi, the web page server, and messages to and from the phone
+  network.cpp       Wi-Fi hotspot, and messages to and from the phone
+  captive_portal.cpp  The web server, and the trick that opens the drive page by itself when a phone joins the Wi-Fi
   safety.cpp        "Did the phone go quiet?" - the stopping rules
   power.cpp         POWER ON / POWER OFF and the contactors
   motors.cpp        Turns speed numbers into signals for the motor controller
@@ -38,12 +39,13 @@ firmware/src/
 
 `loop()` in `main.cpp` does these steps, over and over, hundreds of times a second:
 
-1. Listen to the phone.
-2. Check the phone is still talking to us. If not: **stop**.
-3. Run the power-on sequence if needed.
-4. Work out how fast each side should go.
-5. Tell the motor controller.
-6. Tell the phone how we are doing.
+1. Answer web page requests (this is also what opens the drive page automatically).
+2. Listen to the phone.
+3. Check the phone is still talking to us. If not: **stop**.
+4. Run the power-on sequence if needed.
+5. Work out how fast each side should go.
+6. Tell the motor controller.
+7. Tell the phone how we are doing.
 
 ### Speeds are percents
 
@@ -63,6 +65,7 @@ Open `firmware/src/config.h`. Each setting is one line with a comment. Change th
 |--------------|-------------------|-----------------|
 | Rename the car's Wi-Fi | `WIFI_NAME` | Any name in quotes, like `"BlueTruck"` |
 | Add a Wi-Fi password | `WIFI_PASSWORD` | At least 8 characters in quotes. Empty `""` means no password |
+| Turn off the automatic popup | `CAPTIVE_PORTAL_ENABLED` | `false`. You then type `http://192.168.4.1` yourself |
 | Make the car start slower or faster | `DEFAULT_MAX_SPEED_PERCENT` | A number from 10 to 100. This is only used the first time (or if nothing was saved) |
 | Make the lowest max speed bigger | `LOWEST_MAX_SPEED_PERCENT` | A number, like `20` |
 | Make it speed up slower (gentler) | `RAMP_PERCENT_PER_STEP` | A smaller number, like `2` |
@@ -171,7 +174,11 @@ and look for the number in the Serial Monitor.
 
 | Problem | Where to look |
 |---------|---------------|
-| Page will not load | Are you on the car's Wi-Fi? Go to `http://192.168.4.1` |
+| Page will not load | Are you on the car's Wi-Fi? Go to `http://192.168.4.1` (the popup should do this for you) |
+| No popup when joining the Wi-Fi | Open any browser and type `http://example.com` (use `http`, not `https`). Or go to `http://192.168.4.1` |
+| Popup sliders act strangely (iPhone/iPad) | In the popup tap **Open in Safari**, or open Safari yourself and go to `http://192.168.4.1` |
+| Phone says "no internet" and wants to leave | Choose "Stay connected" / "Use without internet", and turn cellular data off |
+| The popup does not know about a new page I added | Phones only check a few addresses. See `captive_portal.cpp`, the list of probe addresses |
 | Sliders do nothing | Serial Monitor: do you see `Phone connected`? Is POWER ON pressed? Is `TEST_MODE` true? |
 | Car does not move but the screen works | `TEST_MODE`, the power state (`ON`?), the E-stop |
 | One side moves the wrong way | `LEFT_MOTOR_REVERSED` / `RIGHT_MOTOR_REVERSED` in `config.h` |

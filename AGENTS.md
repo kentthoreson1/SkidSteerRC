@@ -31,7 +31,8 @@ Full list in [docs/software-architecture.md](docs/software-architecture.md#4-saf
 6. Only `setOneMotor()` writes motor pins. It never outputs `A1 = A2 = 1` and never exceeds 98 % duty.
 7. Stopping is never ramped or delayed. Only speeding up is ramped.
 8. Failures (lost connection, STOP, fault, power off) **brake**. Only a released slider **coasts** (owner's choice).
-9. Only one phone drives at a time.
+9. Only one phone drives at a time. Only a WebSocket connection can become the driver: captive-portal probe requests
+   (the phone asking "is there internet?") must never count as a driver or as a "still alive" message.
 10. The loop never blocks: no `delay()` longer than 5 ms, no waiting loops.
 11. The watchdog stays enabled.
 
@@ -72,12 +73,15 @@ exception and is explained in a comment).
   `software-guide.md`.
 - Print useful messages to the Serial Monitor (`Serial.println`) for events like "Phone connected" and
   "Connection lost - braking". Kids debug with these.
-- Libraries: only the ESP32 core (`WiFi`, `WebServer`, `Preferences`) and `links2004/WebSockets`. Ask before
+- Libraries: only the ESP32 core (`WiFi`, `WebServer`, `DNSServer`, `Preferences`) and `links2004/WebSockets`. Ask before
   adding any other.
 - Web page (`web_page.h`): plain HTML, CSS and JavaScript in one file, in three labelled sections. No frameworks, no
   build tools, no minifying, no external files or CDNs (the car has no internet). Use `var`/`function`-style
   JavaScript that a beginner can read; no arrow-function chains or promise chains.
 - Keep the UI simple. Large touch targets, few words, clear colours.
+- Captive portal: the page must connect its WebSocket to `location.hostname` (never a hard-coded address), and the
+  web server must redirect unknown pages to `http://<CAR_IP_ADDRESS>/` by IP, not by name. See
+  [docs/software-architecture.md](docs/software-architecture.md#91-captive-portal).
 
 ## 4. Where things live (planned layout)
 
@@ -88,7 +92,8 @@ firmware/src/config.h            numbers kids may change
 firmware/src/pins.h              pin numbers (match docs/wiring.md)
 firmware/src/car.h               table of contents: all functions + shared values
 firmware/src/shared_values.cpp   the shared values
-firmware/src/network.cpp         Wi-Fi, web server, WebSocket, messages
+firmware/src/network.cpp         Wi-Fi hotspot, WebSocket, messages
+firmware/src/captive_portal.cpp  web server, DNS server, auto-open of the drive page
 firmware/src/safety.cpp          timeouts, emergency stop
 firmware/src/power.cpp           POWER ON/OFF contactor sequence
 firmware/src/motors.cpp          speed -> motor controller pins

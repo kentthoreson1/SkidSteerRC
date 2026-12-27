@@ -93,10 +93,15 @@ open Serial Monitor), or adding `upload_speed = 115200` to `platformio.ini`.
 
 1. On your phone, open Wi-Fi settings and join the network **`SkidSteerRC`** (no password unless you set one in
    `config.h`).
-2. If the phone says "No internet connection", **stay connected** (on an iPhone tap "Use Without Internet" or
-   "Keep Trying Wi-Fi"; on Android tap "Keep Wi-Fi connection"). Turning **cellular data off** helps.
-3. Open the browser and go to **`http://192.168.4.1`**. Type `http://`, not `https://`.
-4. You should see the two sliders. The connection light turns green.
+2. A **sign-in page opens by itself** with the drive page (the "captive portal"). On Android you may need to tap the
+   "Sign in to network" notification. If the phone says "No internet connection", **stay connected** (on an iPhone tap
+   "Use Without Internet" or "Keep Trying Wi-Fi"; on Android tap "Keep Wi-Fi connection"). Turning **cellular data
+   off** helps.
+3. No popup? Open a browser and go to **`http://192.168.4.1`** (or any `http://` address, like `http://example.com`).
+   Type `http://`, not `https://`.
+4. On an iPhone or iPad, if the sliders act strangely in the popup, tap **Open in Safari** (or open Safari and go to
+   `http://192.168.4.1`).
+5. You should see the two sliders. The connection light turns green.
 
 Tip: turn off **auto-lock** (screen sleep) on the phone while driving. If the screen locks, the car stops.
 
@@ -125,6 +130,7 @@ The Serial Monitor shows messages from the ESP32 (what is connected, what the mo
 | Build error about `WebSocketsServer.h` | PlatformIO has not downloaded libraries yet. Check the internet and build again |
 | Phone cannot see the `SkidSteerRC` Wi-Fi | Wait 10 seconds after power-up. Restart the ESP32 (EN button) |
 | Page will not load | Make sure you are on the car's Wi-Fi, and the address is `http://192.168.4.1` |
+| No sign-in popup | Normal on some phones. Go to `http://192.168.4.1` yourself |
 | Phone keeps leaving the Wi-Fi | Turn cellular data off. Choose "keep Wi-Fi" when asked |
 | ESP32 keeps restarting | Read the Serial Monitor. A restart message can point to the error. Undo your last change |
 | Motors do nothing | `TEST_MODE` is probably still `true`. That is normal until the owner says it is OK to change it |

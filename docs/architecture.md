@@ -215,7 +215,7 @@ Rules for AI sessions and coding style are in [../AGENTS.md](../AGENTS.md). High
 |-------|--------|
 | Build / flash | PlatformIO in VS Code, Arduino framework, [flashing.md](flashing.md) |
 | Style | One simple loop, plain `.cpp` files, long clear names, no clever C++. Written so 12-year-olds can edit it without AI |
-| Wi-Fi | ESP32 hotspot `SkidSteerRC`, open, page at `http://192.168.4.1` |
+| Wi-Fi | ESP32 hotspot `SkidSteerRC`, open. A captive portal (DNS + redirect) opens the drive page at `http://192.168.4.1` automatically |
 | Link | WebSocket, plain-text messages, one driver at a time |
 | Controls | Two vertical sliders (H-pattern skid steer: one per side), POWER ON/OFF, STOP, Settings (max speed 10-100 %) |
 | Stopping | Release a slider = that side coasts. Lost connection (300 ms), STOP, fault, power off = brake |
@@ -233,7 +233,7 @@ contactor) must work without it.**
 ```
 firmware/
   platformio.ini
-  src/            main.cpp, config.h, pins.h, car.h, shared_values.cpp, network.cpp, safety.cpp,
+  src/            main.cpp, config.h, pins.h, car.h, shared_values.cpp, network.cpp, captive_portal.cpp, safety.cpp,
                   power.cpp, motors.cpp, battery.cpp, saved.cpp, web_page.h
 ```
 
