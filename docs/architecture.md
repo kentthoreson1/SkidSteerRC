@@ -78,6 +78,9 @@ Starting equations are provided so the numbers can be filled in.
 
 ### 3.1 Layout **[Assumption]**
 
+Scaled drawings with real wheel, motor and battery sizes are in [mechanical.md](mechanical.md). The sketch below is
+the original idea; the drawings supersede it (battery above the motors, motors back to back, one chain loop per side).
+
 ```
         FRONT
    ┌───────────────┐

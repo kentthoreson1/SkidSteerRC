@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 840" width="1700" height="840" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#607d8b" stroke-width="1.2"/></pattern></defs>
+<rect width="1700" height="840" fill="#fff"/>
+<text x="850" y="26" font-size="20" text-anchor="middle" font-weight="bold" fill="#111">SkidSteerRC - mechanical concept: SIDE VIEW (cut-away, looking at the right side)</text>
+<text x="850" y="46" font-size="12" text-anchor="middle" fill="#555">Cut just outside the chain plane: the right tires and the right side rail are removed (dashed) so the drive can be seen. Tags: (S) = from a supplier drawing, (A) = assumed design choice, (E) = estimate. All sizes in mm.</text>
+<line x1="150" y1="680" x2="1550" y2="680" stroke="#555" stroke-width="2"/>
+<line x1="150" y1="680" x2="142" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="164" y1="680" x2="156" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="178" y1="680" x2="170" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="192" y1="680" x2="184" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="206" y1="680" x2="198" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="220" y1="680" x2="212" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="234" y1="680" x2="226" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="248" y1="680" x2="240" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="262" y1="680" x2="254" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="276" y1="680" x2="268" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="290" y1="680" x2="282" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="304" y1="680" x2="296" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="318" y1="680" x2="310" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="332" y1="680" x2="324" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="346" y1="680" x2="338" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="360" y1="680" x2="352" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="374" y1="680" x2="366" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="388" y1="680" x2="380" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="402" y1="680" x2="394" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="416" y1="680" x2="408" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="430" y1="680" x2="422" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="444" y1="680" x2="436" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="458" y1="680" x2="450" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="472" y1="680" x2="464" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="486" y1="680" x2="478" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="500" y1="680" x2="492" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="514" y1="680" x2="506" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="528" y1="680" x2="520" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="542" y1="680" x2="534" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="556" y1="680" x2="548" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="570" y1="680" x2="562" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="584" y1="680" x2="576" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="598" y1="680" x2="590" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="612" y1="680" x2="604" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="626" y1="680" x2="618" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="640" y1="680" x2="632" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="654" y1="680" x2="646" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="668" y1="680" x2="660" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="682" y1="680" x2="674" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="696" y1="680" x2="688" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="710" y1="680" x2="702" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="724" y1="680" x2="716" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="738" y1="680" x2="730" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="752" y1="680" x2="744" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="766" y1="680" x2="758" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="780" y1="680" x2="772" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="794" y1="680" x2="786" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="808" y1="680" x2="800" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="822" y1="680" x2="814" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="836" y1="680" x2="828" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="850" y1="680" x2="842" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="864" y1="680" x2="856" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="878" y1="680" x2="870" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="892" y1="680" x2="884" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="906" y1="680" x2="898" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="920" y1="680" x2="912" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="934" y1="680" x2="926" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="948" y1="680" x2="940" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="962" y1="680" x2="954" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="976" y1="680" x2="968" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="990" y1="680" x2="982" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1004" y1="680" x2="996" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1018" y1="680" x2="1010" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1032" y1="680" x2="1024" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1046" y1="680" x2="1038" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1060" y1="680" x2="1052" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1074" y1="680" x2="1066" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1088" y1="680" x2="1080" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1102" y1="680" x2="1094" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1116" y1="680" x2="1108" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1130" y1="680" x2="1122" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1144" y1="680" x2="1136" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1158" y1="680" x2="1150" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1172" y1="680" x2="1164" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1186" y1="680" x2="1178" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1200" y1="680" x2="1192" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1214" y1="680" x2="1206" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1228" y1="680" x2="1220" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1242" y1="680" x2="1234" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1256" y1="680" x2="1248" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1270" y1="680" x2="1262" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1284" y1="680" x2="1276" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1298" y1="680" x2="1290" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1312" y1="680" x2="1304" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1326" y1="680" x2="1318" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1340" y1="680" x2="1332" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1354" y1="680" x2="1346" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1368" y1="680" x2="1360" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1382" y1="680" x2="1374" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1396" y1="680" x2="1388" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1410" y1="680" x2="1402" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1424" y1="680" x2="1416" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1438" y1="680" x2="1430" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1452" y1="680" x2="1444" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1466" y1="680" x2="1458" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1480" y1="680" x2="1472" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1494" y1="680" x2="1486" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1508" y1="680" x2="1500" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1522" y1="680" x2="1514" y2="688" stroke="#aaa" stroke-width="1"/>
+<line x1="1536" y1="680" x2="1528" y2="688" stroke="#aaa" stroke-width="1"/>
+<circle cx="535" cy="537.5" r="142.5" fill="#cfd8dc" stroke="#78909c" stroke-width="1.5" stroke-dasharray="7 5" fill-opacity="0.35"/>
+<circle cx="1165" cy="537.5" r="142.5" fill="#cfd8dc" stroke="#78909c" stroke-width="1.5" stroke-dasharray="7 5" fill-opacity="0.35"/>
+<rect x="385" y="537.5" width="930" height="9" rx="0" fill="#cfd8dc" stroke="#546e7a" stroke-width="1.2"/>
+<rect x="367" y="485" width="18" height="105" rx="0" fill="url(#hatch)" stroke="#37474f" stroke-width="1.5"/>
+<rect x="1315" y="485" width="18" height="105" rx="0" fill="url(#hatch)" stroke="#37474f" stroke-width="1.5"/>
+<rect x="505" y="500" width="60" height="75" rx="0" fill="#90a4ae" stroke="#546e7a" stroke-width="1.2"/>
+<rect x="1135" y="500" width="60" height="75" rx="0" fill="#90a4ae" stroke="#546e7a" stroke-width="1.2"/>
+<rect x="947.5" y="470" width="165" height="67.5" rx="0" fill="#a5d6a7" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="1030" y="507.75" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">Motor controller</text>
+<rect x="1117" y="477.5" width="37.5" height="52.5" rx="0" fill="#b3e5fc" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<rect x="1172.5" y="507.5" width="112.5" height="30" rx="0" fill="#fff59d" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="1228.75" y="526.5" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">F1/F2</text>
+<rect x="1172.5" y="447.5" width="112.5" height="90" rx="0" fill="#ffcc80" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="1228.75" y="496.5" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">K1</text>
+<rect x="1172.5" y="485" width="112.5" height="52.5" rx="0" fill="#ffcc80" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="1228.75" y="515.25" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">K2</text>
+<rect x="550" y="492.5" width="165" height="45" rx="0" fill="#ce93d8" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="632.5" y="519" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">DC-DC</text>
+<rect x="595" y="515" width="52.5" height="22.5" rx="0" fill="#ce93d8" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<rect x="392.5" y="492.5" width="120" height="45" rx="0" fill="#90caf9" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3" fill-opacity="0.8"/>
+<text x="452.5" y="519" font-size="10" text-anchor="middle" font-weight="normal" fill="#111">ESP32</text>
+<rect x="418" y="492.5" width="24" height="45" rx="0" fill="#757575" stroke="#333" stroke-width="1.2"/>
+<rect x="400" y="462.5" width="60" height="30" rx="8" fill="#c62828" stroke="#7f0000" stroke-width="1.2"/>
+<rect x="557.5" y="371" width="30" height="166.5" rx="0" fill="#455a64" stroke="#222" stroke-width="1.2"/>
+<rect x="1112.5" y="371" width="30" height="166.5" rx="0" fill="#455a64" stroke="#222" stroke-width="1.2"/>
+<rect x="557.5" y="365" width="585" height="6" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2"/>
+<rect x="579.25" y="204.5" width="541.5" height="160.5" rx="10" fill="#37474f" stroke="#000" stroke-width="1.5"/>
+<text x="850" y="282.75" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">48 V 13 Ah e-bike battery</text>
+<text x="850" y="298.75" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">361 x 107 (side), 89 wide (S)</text>
+<rect x="760" y="525.5" width="180" height="12" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="850" cy="448.25" r="71.25" fill="#b0bec5" stroke="#000" stroke-width="1.5"/>
+<circle cx="850" cy="448.25" r="59.25" fill="#cfd8dc" stroke="#607d8b" stroke-width="1"/>
+<circle cx="891.57" cy="431.03" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="867.22" cy="406.68" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="832.78" cy="406.68" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="808.43" cy="431.03" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="808.43" cy="465.47" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="832.78" cy="489.82" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="867.22" cy="489.82" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="891.57" cy="465.47" r="5.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<text x="850" y="535.25" font-size="10" text-anchor="middle" font-weight="normal" fill="#37474f">Motor (95 dia), shaft toward you</text>
+<circle cx="535" cy="537.5" r="86.25" fill="#b0bec5" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="535" cy="537.5" r="84" fill="none" stroke="#37474f" stroke-width="3" stroke-dasharray="4.89 4.89"/>
+<circle cx="535" cy="490.06" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="493.92" cy="561.22" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="576.08" cy="561.22" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="535" cy="537.5" r="12" fill="#eceff1" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="1165" cy="537.5" r="86.25" fill="#b0bec5" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="1165" cy="537.5" r="84" fill="none" stroke="#37474f" stroke-width="3" stroke-dasharray="4.89 4.89"/>
+<circle cx="1165" cy="490.06" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="1123.92" cy="561.22" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="1206.08" cy="561.22" r="17.25" fill="#fff" stroke="#607d8b" stroke-width="1"/>
+<circle cx="1165" cy="537.5" r="12" fill="#eceff1" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="850" cy="448.25" r="19.9" fill="#78909c" stroke="#37474f" stroke-width="1.2"/>
+<circle cx="850" cy="448.25" r="17.65" fill="none" stroke="#37474f" stroke-width="3" stroke-dasharray="5.04 5.04"/>
+<circle cx="850" cy="448.25" r="9" fill="#eceff1" stroke="#37474f" stroke-width="1"/>
+<path d="M 528.76 455.83 A 81.91 81.91 0 0 0 535 619.41 L 1165 619.41 A 81.91 81.91 0 0 0 1171.24 455.83 L 851.29 431.39 A 16.9 16.9 0 0 0 848.71 431.39 L 528.76 455.83 Z" fill="none" stroke="#ef6c00" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M 528.76 455.83 A 81.91 81.91 0 0 0 535 619.41 L 1165 619.41 A 81.91 81.91 0 0 0 1171.24 455.83 L 851.29 431.39 A 16.9 16.9 0 0 0 848.71 431.39 L 528.76 455.83 Z" fill="none" stroke="#fff3e0" stroke-width="1.5" stroke-dasharray="4.76 4.76"/>
+<line x1="367" y1="683" x2="367" y2="747" stroke="#999" stroke-width="0.8"/>
+<line x1="1333" y1="683" x2="1333" y2="747" stroke="#999" stroke-width="0.8"/>
+<line x1="367" y1="742" x2="1333" y2="742" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="850" y="738" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">overall length 644 (A)</text>
+<line x1="535" y1="683" x2="535" y2="715" stroke="#999" stroke-width="0.8"/>
+<line x1="1165" y1="683" x2="1165" y2="715" stroke="#999" stroke-width="0.8"/>
+<line x1="535" y1="710" x2="1165" y2="710" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="850" y="706" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">wheelbase 420 (A)</text>
+<line x1="1336" y1="680" x2="1428" y2="680" stroke="#999" stroke-width="0.8"/>
+<line x1="1336" y1="204.5" x2="1428" y2="204.5" stroke="#999" stroke-width="0.8"/>
+<line x1="1423" y1="680" x2="1423" y2="204.5" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1419" y="442.25" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-90 1419 442.25)">height 317 (A)</text>
+<line x1="1336" y1="680" x2="1373" y2="680" stroke="#999" stroke-width="0.8"/>
+<line x1="1336" y1="546.5" x2="1373" y2="546.5" stroke="#999" stroke-width="0.8"/>
+<line x1="1368" y1="680" x2="1368" y2="546.5" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1364" y="613.25" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-90 1364 613.25)">89</text>
+<line x1="364" y1="680" x2="312" y2="680" stroke="#999" stroke-width="0.8"/>
+<line x1="364" y1="448.25" x2="312" y2="448.25" stroke="#999" stroke-width="0.8"/>
+<line x1="317" y1="680" x2="317" y2="448.25" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="313" y="564.12" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-90 313 564.12)">motor shaft height 154.5 (A)</text>
+<line x1="389.5" y1="680" x2="359.5" y2="680" stroke="#999" stroke-width="0.8"/>
+<line x1="389.5" y1="395" x2="359.5" y2="395" stroke="#999" stroke-width="0.8"/>
+<line x1="364.5" y1="680" x2="364.5" y2="395" stroke="#444" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="360.5" y="537.5" font-size="12" text-anchor="middle" fill="#222" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-90 360.5 537.5)">wheel 190 (S)</text>
+<line x1="367" y1="500" x2="294" y2="516" stroke="#888" stroke-width="0.9"/>
+<circle cx="367" cy="500" r="2" fill="#888"/>
+<text x="290" y="520" font-size="12" text-anchor="end" font-weight="bold" fill="#111">Rear bumper bar</text>
+<text x="290" y="534" font-size="12" text-anchor="end" font-weight="normal" fill="#111">(cut)</text>
+<line x1="430" y1="470" x2="294" y2="396" stroke="#888" stroke-width="0.9"/>
+<circle cx="430" cy="470" r="2" fill="#888"/>
+<text x="290" y="400" font-size="12" text-anchor="end" font-weight="bold" fill="#111">E-stop button</text>
+<text x="290" y="414" font-size="12" text-anchor="end" font-weight="normal" fill="#111">on a post at the rear</text>
+<line x1="452.5" y1="507.5" x2="294" y2="326" stroke="#888" stroke-width="0.9"/>
+<circle cx="452.5" cy="507.5" r="2" fill="#888"/>
+<text x="290" y="330" font-size="12" text-anchor="end" font-weight="bold" fill="#111">ESP32 in a plastic box</text>
+<text x="290" y="344" font-size="12" text-anchor="end" font-weight="normal" fill="#111">(antenna end to the rear)</text>
+<line x1="632.5" y1="500" x2="294" y2="251" stroke="#888" stroke-width="0.9"/>
+<circle cx="632.5" cy="500" r="2" fill="#888"/>
+<text x="290" y="255" font-size="12" text-anchor="end" font-weight="bold" fill="#111">Isolated DC-DC 48 V to 12 V</text>
+<text x="290" y="269" font-size="12" text-anchor="end" font-weight="normal" fill="#111">and 12 V to 5 V buck</text>
+<line x1="850" y1="380" x2="796" y2="116" stroke="#888" stroke-width="0.9"/>
+<circle cx="850" cy="380" r="2" fill="#888"/>
+<text x="800" y="120" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Motor A / B, 1000 W each (S)</text>
+<text x="800" y="134" font-size="12" text-anchor="start" font-weight="normal" fill="#111">the two motors sit back to back</text>
+<text x="800" y="148" font-size="12" text-anchor="start" font-weight="normal" fill="#111">on the deck, shafts point out</text>
+<line x1="572.5" y1="455" x2="294" y2="186" stroke="#888" stroke-width="0.9"/>
+<circle cx="572.5" cy="455" r="2" fill="#888"/>
+<text x="290" y="190" font-size="12" text-anchor="end" font-weight="bold" fill="#111">Battery tray post</text>
+<line x1="1333" y1="530" x2="1436" y2="516" stroke="#888" stroke-width="0.9"/>
+<circle cx="1333" cy="530" r="2" fill="#888"/>
+<text x="1440" y="520" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Front bumper bar</text>
+<text x="1440" y="534" font-size="12" text-anchor="start" font-weight="normal" fill="#111">(cut)</text>
+<line x1="1225" y1="485" x2="1436" y2="396" stroke="#888" stroke-width="0.9"/>
+<circle cx="1225" cy="485" r="2" fill="#888"/>
+<text x="1440" y="400" font-size="12" text-anchor="start" font-weight="bold" fill="#111">K1 contactor, K2 relay, fuses</text>
+<text x="1440" y="414" font-size="12" text-anchor="start" font-weight="normal" fill="#111">(front bay)</text>
+<line x1="1030" y1="500" x2="1436" y2="326" stroke="#888" stroke-width="0.9"/>
+<circle cx="1030" cy="500" r="2" fill="#888"/>
+<text x="1440" y="330" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Motor controller + 80 mm fan</text>
+<text x="1440" y="344" font-size="12" text-anchor="start" font-weight="normal" fill="#111">fan blows along the heatsink fins</text>
+<line x1="932.5" y1="596" x2="1436" y2="251" stroke="#888" stroke-width="0.9"/>
+<circle cx="932.5" cy="596" r="2" fill="#888"/>
+<text x="1440" y="255" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Chain (orange)</text>
+<text x="1440" y="269" font-size="12" text-anchor="start" font-weight="normal" fill="#111">motor sprocket 11 T, wheel sprocket ~54 T (E)</text>
+<text x="1440" y="283" font-size="12" text-anchor="start" font-weight="normal" fill="#111">about 187 links of #25 chain per side (E)</text>
+<line x1="1240" y1="582.5" x2="1436" y2="186" stroke="#888" stroke-width="0.9"/>
+<circle cx="1240" cy="582.5" r="2" fill="#888"/>
+<text x="1440" y="190" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Wheel (ghost): 200 x 50 mm tire</text>
+<text x="1440" y="204" font-size="12" text-anchor="start" font-weight="normal" fill="#111">axle at height 95 = wheel radius</text>
+<line x1="535" y1="537.5" x2="294" y2="136" stroke="#888" stroke-width="0.9"/>
+<circle cx="535" cy="537.5" r="2" fill="#888"/>
+<text x="290" y="140" font-size="12" text-anchor="end" font-weight="bold" fill="#111">Wheel sprocket (115 OD, S)</text>
+<line x1="850" y1="546.5" x2="696" y2="766" stroke="#888" stroke-width="0.9"/>
+<circle cx="850" cy="546.5" r="2" fill="#888"/>
+<text x="700" y="770" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Deck plate, 6 mm thick (A)</text>
+<text x="700" y="784" font-size="12" text-anchor="start" font-weight="normal" fill="#111">motor feet bolt on its top face</text>
+<text x="850" y="826" font-size="11" text-anchor="middle" fill="#777">Chain length is a rough estimate from the geometry. Count the real sprocket teeth and measure the chain before buying.</text>
+</svg>
