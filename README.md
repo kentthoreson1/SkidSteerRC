@@ -11,6 +11,7 @@ motors. The driver interface is a **web page hosted by the ESP32** and used from
 | Document | Purpose |
 |----------|---------|
 | [docs/architecture.md](docs/architecture.md) | Mechanical, electrical and software architecture, safety design, open questions |
+| [docs/wiring.md](docs/wiring.md) | Full wiring schematic ([SVG](docs/images/wiring-schematic.svg)), netlist, ESP32 pin map, bring-up order |
 | [docs/motor-controller.md](docs/motor-controller.md) | Lunox dual motor controller interface notes (from the vendor datasheet image) |
 
 ## Planned repository layout

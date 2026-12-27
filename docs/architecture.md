@@ -31,8 +31,8 @@ flowchart LR
     Phone["Phone browser<br/>(touch joystick UI)"] <-- "Wi-Fi (AP) · HTTP + WebSocket" --> ESP["ESP32<br/>web server + control + safety"]
     ESP -- "PWM + direction<br/>(opto-isolated)" --> MC["Lunox dual<br/>motor controller"]
     MC -- "current / voltage<br/>sense" --> ESP
-    BAT["48 V battery + BMS"] --> FUSE["Fuse / contactor / E-stop"] --> MC
-    FUSE --> DCDC["48 V → 5 V buck"] --> ESP
+    BAT["48 V e-bike battery + BMS"] --> FUSE["F1 fuse → K1 contactor<br/>(E-stop controlled)"] --> MC
+    BAT --> DCDC["Isolated DC-DC<br/>48 V → 12 V"] --> BUCK["12 V → 5 V buck"] --> ESP
     MC --> ML["Left motor 1000 W"]
     MC --> MR["Right motor 1000 W"]
 ```
@@ -45,7 +45,7 @@ Key characteristics:
 | Motors | 2 × 1000 W, 48 V **[Assumption: brushed DC – the controller is a brushed-DC H-bridge]** |
 | Battery | 48 V nominal (chemistry/capacity TBD) |
 | Motor controller | Lunox dual-channel, 12–48 V, 100 A rated / 260 A peak per channel – see [motor-controller.md](motor-controller.md) |
-| Compute / comms | ESP32 (variant TBD), Wi-Fi AP, browser UI |
+| Compute / comms | ELEGOO ESP-WROOM-32 (classic ESP32, USB-C), Wi-Fi AP, browser UI |
 | Total motor power | 2 kW nominal → ≈ 42 A at 48 V continuous at full rating; much higher at stall |
 
 ## 2. Requirements
@@ -122,15 +122,20 @@ Sizing guide:
 
 ### 4.1 Power distribution
 
+The detailed schematic, netlist, ESP32 pin map and bring-up order are in [wiring.md](wiring.md).
+
 ```mermaid
 flowchart TD
-    BAT["48 V battery pack<br/>+ BMS"] --> MAIN["Main fuse (class T / ANL)"]
-    MAIN --> DISC["Main disconnect / precharge"]
-    DISC --> CONT["DC contactor<br/>(E-stop controlled)"]
-    CONT --> BUS["Power bus"]
-    BUS --> MC["Motor controller<br/>12-48 V in"]
-    BUS --> BUCK["Buck 48 V → 5 V<br/>(≥ 60-100 V input rating)"]
-    BUCK --> ESP32["ESP32 (3.3 V via onboard LDO)"]
+    BAT["48 V e-bike battery<br/>+ BMS (2-pin connector)"] --> MAIN["F1 main fuse"]
+    MAIN --> N1(("B+ node"))
+    N1 --> F2["F2 5 A"] --> DCDC["Isolated DC-DC<br/>48 V → 12 V"]
+    N1 --> CONT["K1 DC contactor<br/>+ K2 precharge"]
+    CONT --> MC["Motor controller<br/>12-48 V in"]
+    DCDC --> V12["+12 V bus"]
+    V12 --> BUCK["Buck 12 V → 5 V"]
+    V12 --> ES["E-stop (NC)"] --> COILS["K1 / K2 coils"]
+    V12 --> FAN["Heatsink fan"]
+    BUCK --> ESP32["ESP32 VIN (3.3 V via onboard LDO)"]
     BUCK --> OPTO["Controller opto-side 5 V"]
     MC --> MA["Motor A (left)"]
     MC --> MB["Motor B (right)"]
@@ -138,31 +143,32 @@ flowchart TD
 
 | Element | Initial recommendation | Notes |
 |---------|-----------------------|-------|
-| Battery | 13S Li-ion (48.1 V nom, 54.6 V full) or 16S LiFePO4 (51.2 V nom, 58.4 V full) **or** 48 V-rated alternative | See risk R1: the controller is rated to 48 V |
+| Battery | 48 V e-bike pack with built-in BMS, 2-pin connector | See risk R1: the controller is rated to 48 V but a "48 V" pack is about 54.6 V full |
 | BMS | Rated ≥ peak discharge current, with over-current cutoff | Cutoff behavior under motor surge must be tested |
-| Main fuse | ≈ 80 A DC-rated, near the battery positive | Size to cable ampacity and BMS, below controller 100 A rating **[Assumption – confirm]** |
-| Main disconnect | Manual, DC-rated (or high-current anti-spark connector) | Used for maintenance/transport |
-| Precharge | Resistor path or anti-spark connector | Controller input capacitors cause large inrush on connection |
-| Contactor | DC-rated, coil on ESP32-independent E-stop loop | See §6 |
+| Main fuse (F1) | DC-rated, near the battery positive, 40-60 A to start | Match to the BMS limit and cable ampacity **[Assumption – confirm]** |
+| Precharge | K2 relay + 47 Ω 25 W resistor, bypassed by K1 | Controller input capacitors cause large inrush on connection |
+| Contactor (K1) | DC-rated, 12 V coil, coil supply broken by the E-stop | See §6 |
 | Cabling | ≈ 8 AWG trunk, ≈ 10 AWG per motor, short and twisted/paired where possible | Validate against measured peak current |
-| Logic supply | Isolated or high-input-voltage buck, 48 V → 5 V (≥ 2 A) | Input rating must cover battery full voltage plus transients; add TVS |
+| Logic supply | Isolated 48 V → 12 V DC-DC (≥ 5 A), then 12 V → 5 V buck (≥ 2 A) | DC-DC input is before K1 so the ESP32 stays up after an E-stop |
 
 ### 4.2 Control wiring (ESP32 ⇄ motor controller)
 
 The controller isolates the control side with optocouplers. The control side requires **5 V and a common
-ground** from the ESP32 side. The tentative pin map below uses only general-purpose pins that are not
-boot-strapping pins; it must be finalized against the chosen ESP32 board.
+ground** from the ESP32 side. The pin map below is for the ELEGOO ESP-WROOM-32 (classic ESP32) and avoids
+strapping pins; verify it against the silkscreen. See [wiring.md](wiring.md#4-esp32-pin-map) for the full map.
 
-| Function | Direction | Tentative ESP32 pin | Notes |
-|----------|-----------|---------------------|-------|
-| Left PWM (`PA`) | out | TBD (LEDC channel 0) | ~20 kHz, duty ≤ 98 % |
-| Left dir (`A1`, `A2`) | out | TBD, TBD | Pull-downs to GND → brake |
-| Right PWM (`PB`) | out | TBD (LEDC channel 1) | |
-| Right dir (`B1`, `B2`) | out | TBD, TBD | Pull-downs to GND → brake |
-| Current sense | in | TBD (ADC1) | Use ADC1 pins only on classic ESP32 – ADC2 is unusable while Wi-Fi is active |
-| Pack voltage sense | in | TBD (ADC1) | From controller's output **VERIFY** or a resistor divider from the pack |
-| Status LED | out | TBD | State indication |
-| Hardware E-stop state | in | TBD | Optional: lets software see the E-stop state |
+| Function | Direction | ESP32 pin | Notes |
+|----------|-----------|-----------|-------|
+| Left PWM (`PA`) | out | GPIO25 (LEDC) | ~20 kHz, duty ≤ 98 % |
+| Left dir (`A1`, `A2`) | out | GPIO16, GPIO17 | Pull-downs to GND → brake |
+| Right PWM (`PB`) | out | GPIO26 (LEDC) | |
+| Right dir (`B1`, `B2`) | out | GPIO18, GPIO19 | Pull-downs to GND → brake |
+| Current sense | in | GPIO34 (ADC1) | Use ADC1 pins only – ADC2 is unusable while Wi-Fi is active. Divider **VERIFY** |
+| Voltage sense | in | GPIO35 (ADC1) | From the controller's output, via divider **VERIFY** |
+| Main contactor K1 | out | GPIO27 | Via MOSFET; pull-down → open |
+| Precharge relay K2 | out | GPIO13 | Via MOSFET; pull-down → open |
+| Hardware E-stop state | in | GPIO33 | Divider from +12V_ES; high = released |
+| Status LED | out | GPIO23 | State indication |
 
 Design rules:
 
@@ -170,7 +176,7 @@ Design rules:
 - Do not use strapping pins or pins that glitch at boot for these outputs.
 - Add RC filtering / clamp on the analog sense lines; scale them into the ADC's 0–3.3 V range **VERIFY**.
 - Short, shielded or twisted signal runs; route away from motor and battery cables.
-- The opto isolation only helps if the control-side 5 V is isolated from the battery. Prefer an **isolated** 48 V → 5 V DC-DC for the ESP32/opto side; if a non-isolated buck is used, the isolation is defeated because both sides then share battery negative.
+- The opto isolation only helps if the control-side 5 V is isolated from the battery. The isolated 48 V → 12 V DC-DC provides this isolation, so the 12 V → 5 V buck can be non-isolated. B- and GND_L must never be connected.
 
 ### 4.3 Sensing and telemetry
 
@@ -189,17 +195,14 @@ If it is total only, per-motor current can be inferred only approximately; add p
 
 | Item | Qty | Status |
 |------|-----|--------|
-| ESP32 dev board (S3 or classic) | 1 | TBD variant |
+| ESP32 dev board (ELEGOO ESP-WROOM-32, USB-C) | 1 | Have |
 | Lunox dual motor controller | 1 | Have |
 | 1000 W 48 V motors | 2 | Have |
-| 48 V battery + BMS + charger | 1 | TBD |
-| Main fuse + holder | 1 | TBD |
-| DC contactor + E-stop button | 1 | TBD |
-| Precharge / anti-spark connector | 1 | TBD |
-| 48 V → 5 V buck converter | 1 | TBD |
-| Pull-down resistors, level/ADC conditioning parts | – | TBD |
+| 48 V e-bike battery (2-pin) + charger | 1 | Have battery; charger TBD |
+| Isolated DC-DC 30-120 V → 12 V (≥ 5 A) | 1 | Selected |
+| Detailed wiring BOM (fuses, K1/K2, E-stop, buck, MOSFETs, …) | – | See [wiring.md](wiring.md#8-bill-of-materials-wiring-level-additions-to-architecturemd) |
 | Heavy-gauge cable, lugs, connectors | – | TBD |
-| Enclosure, cooling fan | 1 | TBD |
+| Enclosure | 1 | TBD |
 
 ## 5. Software architecture
 
@@ -299,6 +302,8 @@ Timeouts **[Assumption – tune on test bench]**:
 - No message for **1 s** → FAILSAFE and disarm.
 - Control task watchdog and task-watchdog on the ESP32: a stalled control loop resets the chip; pull-downs then hold the controller in brake.
 - Arming requires throttle at zero; speed mode resets to the lowest (Turtle) on every boot/arm.
+- Arming closes power in sequence: K2 (precharge) on → wait for V_SENSE ≈ 90 % of pack voltage (1 s timeout = FAULT) → K1 on → 100 ms → K2 off. Disarm, FAILSAFE and FAULT open K1 and K2 after the motors have stopped (immediately for FAULT). Details in [wiring.md](wiring.md#7-bring-up-order).
+- If the hardware E-stop is pressed (ESTOP_SENSE low), firmware goes to DISARMED and reports it; re-arming is blocked until the E-stop is released.
 
 ### 5.5 Browser UI
 
@@ -351,7 +356,7 @@ Defense in depth: hardware safeguards are independent of software.
 
 | Layer | Mechanism |
 |-------|-----------|
-| 1. Hardware E-stop | Mushroom button opens the contactor coil → motor power removed. Not routed through the ESP32 |
+| 1. Hardware E-stop | Mushroom button breaks the 12 V coil supply of K1/K2 → motor power removed. Not routed through the ESP32 |
 | 2. Main fuse / BMS | Protects against shorts and wiring faults |
 | 3. Default-safe wiring | Pull-downs keep controller in brake/zero PWM when the ESP32 is off, resetting or crashed |
 | 4. Firmware state machine | Boots disarmed; explicit arm; failsafe on link loss; faults latch |
@@ -373,7 +378,7 @@ Operational notes:
 |---|------|--------|------------|
 | R1 | Controller rated 12–48 V; a "48 V" battery is up to 54.6 V (13S Li-ion) or ~56–58 V (lead-acid/LiFePO4) when charged | Controller destruction | **VERIFY** absolute max input voltage and capacitor/MOSFET ratings; pick a pack whose full-charge voltage is within the verified limit (even 12S Li-ion is 50.4 V full) or confirm headroom; limit charge voltage |
 | R2 | Wi-Fi link loss while moving | Runaway vehicle | Timeouts, failsafe, pull-downs, E-stop; test range and dropouts |
-| R3 | Inrush current on pack connection | Welded connectors, damaged controller | Precharge / anti-spark connector |
+| R3 | Inrush current on pack connection | Welded contacts, damaged controller | K2 precharge relay + resistor before K1 closes |
 | R4 | Controller current rating is optimistic | Overheating, MOSFET failure | Current limiting in firmware, airflow, temp sensing |
 | R5 | EMI from motors/PWM disrupts ESP32 or Wi-Fi | Resets, noisy ADC | Layout separation, filtering, ferrites, grounding, brownout handling |
 | R6 | Phone browser sleeps or backgrounds the page | Control loss | Page-visibility handling, failsafe, user guidance |
@@ -386,7 +391,7 @@ Operational notes:
 1. Battery: chemistry, cell count, capacity, BMS and charger? (affects R1 heavily)
 2. Exact motor type and specs (brushed vs brushless; no-load rpm; stall current)?
 3. Vehicle: expected mass, top speed target, drive type (wheels vs tracks, 2WD vs 4WD)?
-4. Which ESP32 board (classic ESP32, S3, C3)? The workspace has an ESP32-S3 starter kit.
+4. ~~Which ESP32 board?~~ Resolved: ELEGOO ESP-WROOM-32 (classic ESP32).
 5. Controller: exact model/seller, true max input voltage, behavior for A1 = A2 = 1, Motor A peak rating, per-channel or total current output, output scaling?
 6. Indoor/outdoor use and weather exposure?
 7. Operating range requirement? (Wi-Fi AP range is typically tens of meters.)
