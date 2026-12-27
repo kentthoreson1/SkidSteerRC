@@ -28,7 +28,7 @@ connected directly to a Wi-Fi access point hosted by the ESP32, and drives from 
 
 ```mermaid
 flowchart LR
-    Phone["Phone browser<br/>(touch joystick UI)"] <-- "Wi-Fi (AP) · HTTP + WebSocket" --> ESP["ESP32<br/>web server + control + safety"]
+    Phone["Phone browser<br/>(two sliders)"] <-- "Wi-Fi (AP) · HTTP + WebSocket" --> ESP["ESP32<br/>web server + control + safety"]
     ESP -- "PWM + direction<br/>(opto-isolated)" --> MC["Lunox dual<br/>motor controller"]
     MC -- "current / voltage<br/>sense" --> ESP
     BAT["48 V e-bike battery + BMS"] --> FUSE["F1 fuse → K1 contactor<br/>(E-stop controlled)"] --> MC
@@ -52,15 +52,15 @@ Key characteristics:
 
 ### Functional
 
-- F1. Drive forward/reverse and steer (including pivot turn) from a phone browser with no app install.
-- F2. Proportional speed control with smooth acceleration/deceleration.
-- F3. Show live telemetry: battery voltage, motor currents, link quality, state.
-- F4. Selectable speed limit modes (e.g. Turtle / Normal / Sport).
-- F5. Explicit arm/disarm; vehicle boots disarmed.
+- F1. Drive forward/reverse and turn (including pivot turn) from a phone browser with no app install, using one slider per side (H-pattern skid steer).
+- F2. Proportional speed control with gentle acceleration; stopping is immediate.
+- F3. Show battery voltage and connection state (motor current and link quality are possible later).
+- F4. A Settings screen with a max-speed limit (10-100 %, saved across power cycles).
+- F5. POWER ON / POWER OFF button; the vehicle boots with motor power off.
 
 ### Safety (non-negotiable)
 
-- S1. Loss of Wi-Fi, browser closure, phone sleep or firmware crash **must stop the vehicle**.
+- S1. Letting go of the controls, loss of Wi-Fi, browser closure, phone sleep or firmware crash **must stop the vehicle**.
 - S2. A hardware emergency stop independent of the ESP32 must remove motor power.
 - S3. No single software fault may command full power from rest.
 - S4. Controller default state with no ESP32 signals is **brake / zero PWM**.
@@ -69,7 +69,7 @@ Key characteristics:
 
 - Control latency (touch → motor command) target < 100 ms.
 - Works fully offline (no internet, no cloud).
-- Firmware field-updatable (OTA, protected).
+- Firmware updated by USB cable (PlatformIO). Over-the-air updates are not planned.
 
 ## 3. Mechanical architecture
 
@@ -206,149 +206,38 @@ If it is total only, per-motor current can be inferred only approximately; add p
 
 ## 5. Software architecture
 
-### 5.1 Stack **[Assumption]**
+### 5.1 Summary
 
-| Layer | Choice | Reason |
-|-------|--------|--------|
-| Build system | PlatformIO | Reproducible builds, library management |
-| Framework | Arduino-ESP32 on ESP-IDF (or ESP-IDF directly) | Fast to develop, access to FreeRTOS and LEDC |
-| Wi-Fi | SoftAP (WPA2), with optional station mode later | Works with no router; phone connects directly |
-| Web server | Async HTTP server (static assets) + WebSocket (control/telemetry) | Low latency, bidirectional |
-| UI storage | LittleFS (UI is static HTML/CSS/JS, no build tooling initially) | Updatable separately from firmware |
-| Updates | OTA, password-protected and disabled while armed | |
+The full software design is in **[software-architecture.md](software-architecture.md)**, which is the source of truth.
+Rules for AI sessions and coding style are in [../AGENTS.md](../AGENTS.md). Highlights:
 
-### 5.2 Firmware components
+| Topic | Choice |
+|-------|--------|
+| Build / flash | PlatformIO in VS Code, Arduino framework, [flashing.md](flashing.md) |
+| Style | One simple loop, plain `.cpp` files, long clear names, no clever C++. Written so 12-year-olds can edit it without AI |
+| Wi-Fi | ESP32 hotspot `SkidSteerRC`, open, page at `http://192.168.4.1` |
+| Link | WebSocket, plain-text messages, one driver at a time |
+| Controls | Two vertical sliders (H-pattern skid steer: one per side), POWER ON/OFF, STOP, Settings (max speed 10-100 %) |
+| Stopping | Release a slider = that side coasts. Lost connection (300 ms), STOP, fault, power off = brake |
+| Web page | Embedded in `web_page.h`, no internet or frameworks needed |
 
-```mermaid
-flowchart TD
-    subgraph Core0["Core 0 – network"]
-      WIFI["Wi-Fi AP + mDNS"] --> HTTP["HTTP static server"]
-      WIFI --> WS["WebSocket endpoint"]
-    end
-    subgraph Core1["Core 1 – real time"]
-      CMD["Command intake<br/>(latest-value mailbox + timestamp)"] --> SM["Safety state machine"]
-      SM --> MIX["Skid-steer mixer"]
-      MIX --> LIM["Limiter: speed mode, slew rate, current cutback"]
-      LIM --> DRV["Motor driver<br/>(LEDC PWM + direction GPIO)"]
-      SENS["Sensor task<br/>(ADC current / voltage)"] --> SM
-    end
-    WS --> CMD
-    SENS --> TEL["Telemetry"] --> WS
-```
+### 5.2 Safety behaviour
 
-| Component | Responsibility |
-|-----------|----------------|
-| `net` | SoftAP, DNS/mDNS, HTTP server, WebSocket, auth token |
-| `command` | Parses control messages; stores only the **latest** command with receive timestamp (no queued backlog) |
-| `safety` | State machine, watchdog/timeouts, fault handling, arm/disarm |
-| `mixer` | Converts throttle/steer to left/right targets |
-| `limiter` | Speed mode scaling, acceleration/deceleration slew limits, reversal handling, current/voltage limits |
-| `motor` | Hardware abstraction over PWM/direction pins; guarantees valid direction states and 98 % duty cap |
-| `sensors` | Sampling/filtering ADC readings, scaling to amps/volts |
-| `telemetry` | Periodic status messages to UI |
-| `config` | Pin map, limits, Wi-Fi credentials (NVS; credentials never in git) |
+The numbered safety rules S1-S11, the failure table, the power-on sequence (K2 precharge, then K1) and the test
+checklist are in [software-architecture.md](software-architecture.md#4-safety-rules-never-break-these).
+This hardware document only keeps the requirement: **software must fail safe, and hardware (E-stop, pull-downs,
+contactor) must work without it.**
 
-### 5.3 Control path and timing
-
-| Loop | Rate |
-|------|------|
-| Browser sends control message | 30–50 Hz (and on change), plus heartbeat |
-| Control loop (mix + limit + write PWM) | 100 Hz fixed period |
-| Sensor sampling | ≥ 500 Hz, filtered to 100 Hz |
-| Telemetry to UI | 5–10 Hz |
-
-**Mixing (arcade drive):** inputs `throttle` and `steer` in [-1, 1]:
-
-```
-left  = clamp(throttle + steer)
-right = clamp(throttle - steer)
-```
-
-Normalize if either side exceeds 1 to preserve turn ratio. Apply speed-mode scale, a small deadband and an optional expo curve.
-
-**Slew limiting:** limit change per control tick on each side (e.g. ramp 0→100 % over ≥ 0.5–1 s, TBD by testing). Deceleration may ramp faster than acceleration.
-
-**Direction reversals:** a side going from forward to reverse must pass through zero duty and a short dead-time (brake or zero) before the opposite direction is commanded. Never emit A1 = A2 = 1.
-
-**Motor command mapping:** `target ∈ [-1, 1]` → `duty = min(|target|, 0.98)`; `target > 0` → A1A2 = 10; `target < 0` → 01; `target = 0` → duty 0 with brake (00).
-
-### 5.4 Safety state machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> BOOT
-    BOOT --> DISARMED: self-test OK
-    DISARMED --> ARMED: arm request, throttle at zero, fresh link
-    ARMED --> DISARMED: disarm / long idle
-    ARMED --> ACTIVE: command received
-    ACTIVE --> ARMED: command back to zero
-    ARMED --> FAILSAFE: link timeout
-    ACTIVE --> FAILSAFE: link timeout
-    ACTIVE --> FAULT: overcurrent / undervoltage / overtemp
-    FAILSAFE --> DISARMED: stopped + operator re-arm required
-    FAULT --> DISARMED: cause cleared + operator reset
-```
-
-| State | Motor output |
-|-------|--------------|
-| BOOT / DISARMED / FAULT | Zero PWM, brake |
-| ARMED | Zero PWM, brake, ready |
-| ACTIVE | Normal driving |
-| FAILSAFE | Ramp to zero, then brake; requires explicit re-arm (does **not** resume automatically) |
-
-Timeouts **[Assumption – tune on test bench]**:
-
-- No valid message for **250 ms** → target = 0 (ramped stop).
-- No message for **1 s** → FAILSAFE and disarm.
-- Control task watchdog and task-watchdog on the ESP32: a stalled control loop resets the chip; pull-downs then hold the controller in brake.
-- Arming requires throttle at zero; speed mode resets to the lowest (Turtle) on every boot/arm.
-- Arming closes power in sequence: K2 (precharge) on → wait for V_SENSE ≈ 90 % of pack voltage (1 s timeout = FAULT) → K1 on → 100 ms → K2 off. Disarm, FAILSAFE and FAULT open K1 and K2 after the motors have stopped (immediately for FAULT). Details in [wiring.md](wiring.md#7-bring-up-order).
-- If the hardware E-stop is pressed (ESTOP_SENSE low), firmware goes to DISARMED and reports it; re-arming is blocked until the E-stop is released.
-
-### 5.5 Browser UI
-
-- Single page, mobile-first, landscape orientation, no install.
-- **Controls:** two virtual joysticks (left = throttle, right = steer) or a single joystick; large ARM/DISARM and STOP buttons; speed mode selector.
-- Implemented with Pointer Events/multitouch; send current state at fixed rate while touched; release sends zero immediately.
-- Telemetry panel: battery voltage, current, RSSI, state, fault messages.
-- Handles page visibility changes: when the page is hidden/backgrounded, send zero and drop to disarmed state.
-- Note: served over plain HTTP, so APIs requiring secure contexts (e.g. Screen Wake Lock) may be unavailable; the phone may sleep or dim the screen unless configured otherwise. A captive-portal style URL (`http://skidrc.local` / `http://192.168.4.1`) is used for access.
-
-### 5.6 Wire protocol (WebSocket, JSON, draft)
-
-Browser → vehicle (control, ~30–50 Hz):
-
-```json
-{ "t": "ctl", "seq": 1234, "thr": 0.42, "str": -0.10, "mode": 1 }
-```
-
-Browser → vehicle (commands): `{ "t": "arm" }`, `{ "t": "disarm" }`, `{ "t": "stop" }`.
-
-Vehicle → browser (telemetry, 5–10 Hz):
-
-```json
-{ "t": "tel", "state": "ACTIVE", "vbat": 52.1, "iL": 14.2, "iR": 13.8, "rssi": -52, "fault": null }
-```
-
-`seq` lets the firmware discard out-of-order frames. JSON is fine at this data rate; may move to a compact binary frame if needed.
-
-### 5.7 Network security
-
-- WPA2 AP with a non-default password; hidden/default credentials are not committed.
-- Control requires a session token; only one controlling client at a time (a second client is read-only).
-- OTA endpoint is authenticated and refused unless DISARMED.
-
-### 5.8 Repository layout (planned)
+### 5.3 Where the code will live
 
 ```
 firmware/
   platformio.ini
-  src/            net, command, safety, mixer, limiter, motor, sensors, telemetry, config
-  data/           index.html, app.js, style.css   (LittleFS)
-  test/           host-side unit tests (mixer, limiter, state machine)
+  src/            main.cpp, config.h, pins.h, car.h, shared_values.cpp, network.cpp, safety.cpp,
+                  power.cpp, motors.cpp, battery.cpp, saved.cpp, web_page.h
 ```
 
-Mixer, limiter and state machine are written as hardware-independent code so they can be unit tested on a PC.
+Details of each file are in [software-guide.md](software-guide.md#1-a-map-of-the-program).
 
 ## 6. Safety architecture
 
@@ -359,14 +248,14 @@ Defense in depth: hardware safeguards are independent of software.
 | 1. Hardware E-stop | Mushroom button breaks the 12 V coil supply of K1/K2 → motor power removed. Not routed through the ESP32 |
 | 2. Main fuse / BMS | Protects against shorts and wiring faults |
 | 3. Default-safe wiring | Pull-downs keep controller in brake/zero PWM when the ESP32 is off, resetting or crashed |
-| 4. Firmware state machine | Boots disarmed; explicit arm; failsafe on link loss; faults latch |
-| 5. Command freshness | Latest-command timestamp; stale commands ignored |
-| 6. Limits | Speed modes, slew limits, current and voltage limits |
-| 7. UI | Hidden/backgrounded page sends zero; large STOP button |
+| 4. Firmware | Boots with power off; POWER ON sequence; brake on link loss (300 ms); watchdog; one driver at a time |
+| 5. Command freshness | Only fresh drive messages count; stale or missing ones mean brake |
+| 6. Limits | Max-speed setting (applied on the car), ramped speed-up, dead zone |
+| 7. UI | Slider release, hidden/backgrounded page and STOP all send zero |
 
 Operational notes:
 
-- Brake mode shorts the motor; at speed this causes high braking current and a hard stop, which is why braking is also slew-limited by firmware except for E-stop/fault.
+- Brake mode shorts the motor; at speed this causes high braking current and a hard stop. Failure stops (lost connection, STOP, power off) brake immediately and are never ramped, so the max-speed limit is what keeps braking forces reasonable. A released slider coasts instead (owner's choice), so the vehicle can keep rolling, especially downhill: drivers use STOP for a hard stop.
 - Rapid reversal or sudden braking of a heavy vehicle can push energy back toward the bus. Many BMSs cannot accept regen charge current → test for overvoltage trips and consider a braking resistor/clamp if observed.
 - First tests are done with the vehicle on jack stands (wheels off the ground), at reduced voltage, with the E-stop in hand.
 - Contactor (hardware) E-stop is **not** a replacement for the firmware failsafe: loss of Wi-Fi is handled by the firmware, E-stop is handled by a human or a hardware fault.
@@ -383,8 +272,11 @@ Operational notes:
 | R5 | EMI from motors/PWM disrupts ESP32 or Wi-Fi | Resets, noisy ADC | Layout separation, filtering, ferrites, grounding, brownout handling |
 | R6 | Phone browser sleeps or backgrounds the page | Control loss | Page-visibility handling, failsafe, user guidance |
 | R7 | ADC non-linearity and noise | Inaccurate telemetry/limits | Averaging, calibration, don't rely on ADC alone for protection |
-| R8 | Regenerative surge on braking/reversal | BMS trip, overvoltage | Slew limits, test, brake resistor if required |
+| R8 | Regenerative surge on braking/reversal | BMS trip, overvoltage | Max-speed limit, ramped speed-up, test; brake resistor if required |
 | R9 | No mechanical holding brake | Rolling on slopes | Parking brake or self-locking drivetrain |
+| R10 | Open Wi-Fi hotspot (no password, owner's choice) | A stranger could connect and drive | One driver at a time, motor power off until POWER ON, max-speed cap on the car, set a password in `config.h` if needed |
+| R11 | Slider release coasts (owner's choice) | Vehicle keeps rolling, especially downhill | Use STOP for a hard stop; failures brake; verify coast behaviour on the bench |
+| R12 | Settings screen unprotected (owner's choice) | A child raises max speed | Limit still capped at 100 %; owner can raise `LOWEST_MAX_SPEED_PERCENT`, or add a PIN later |
 
 ## 8. Open questions
 
@@ -405,8 +297,8 @@ Operational notes:
 | 0 | Repo and architecture documentation *(current)* |
 | 1 | Resolve open questions; finalize power system and part selection (R1 first) |
 | 2 | Bench: ESP32 + controller at low voltage, no motors – verify truth table, PWM, sense outputs |
-| 3 | Firmware skeleton: PlatformIO project, SoftAP, WebSocket, safety state machine, unit tests for mixer/limiter |
-| 4 | Web UI: joysticks, arm/stop, telemetry |
+| 3 | Firmware skeleton: PlatformIO project, hotspot, WebSocket, power sequence, safety timeouts (`TEST_MODE` on) |
+| 4 | Web page: two sliders, POWER, STOP, Settings (max speed); test on iPhone, Android and iPad |
 | 5 | Bench with motors unloaded, then loaded, on jack stands; tune ramps and timeouts |
 | 6 | Wiring harness, fuse, contactor, E-stop, enclosure |
 | 7 | Ground tests, range/failsafe tests, tuning |

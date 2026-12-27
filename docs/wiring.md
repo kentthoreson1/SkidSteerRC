@@ -142,7 +142,7 @@ Do these in order, with the battery **disconnected** unless the step says otherw
 3. **Coils:** with the E-stop released, drive K2 then K1 from the ESP32. Pressing the E-stop must drop both even with the GPIO high.
 4. **Signals:** with the controller powered from a low-voltage bench supply (12-24 V) and no motors, verify the truth table, PWM and sense outputs. Record the sense output scaling.
 5. **Motors, unloaded, wheels off the ground:** at 24 V first, then full pack voltage. Confirm each side's direction; swap that motor's wires (or invert the direction in firmware) if backwards.
-6. **Precharge sequence (battery connected):** arm = K2 closes, wait until V_SENSE reaches about 90 % of pack voltage (or 1 s timeout = fault), K1 closes, wait 100 ms, K2 opens.
+6. **Precharge sequence (battery connected):** POWER ON = K2 closes, wait until V_SENSE reaches about 90 % of pack voltage (or 1 s timeout = fault), K1 closes, wait 100 ms, K2 opens.
 7. **Failsafe tests:** E-stop, Wi-Fi off, browser closed and ESP32 reset must each stop the motors.
 
 ## 8. Bill of materials (wiring-level, additions to architecture.md)

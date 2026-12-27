@@ -10,7 +10,11 @@ motors. The driver interface is a **web page hosted by the ESP32** and used from
 
 | Document | Purpose |
 |----------|---------|
-| [docs/architecture.md](docs/architecture.md) | Mechanical, electrical and software architecture, safety design, open questions |
+| [AGENTS.md](AGENTS.md) | **Rules for AI sessions** and coding style for the kids' code. Read first |
+| [docs/architecture.md](docs/architecture.md) | Mechanical, electrical and software overview, safety design, open questions |
+| [docs/software-architecture.md](docs/software-architecture.md) | Software design: safety rules, messages, files, settings, test checklist |
+| [docs/software-guide.md](docs/software-guide.md) | Kids' guide: "where do I change X?" |
+| [docs/flashing.md](docs/flashing.md) | Installing PlatformIO and flashing the ESP32 |
 | [docs/wiring.md](docs/wiring.md) | Full wiring schematic ([SVG](docs/images/wiring-schematic.svg)), netlist, ESP32 pin map, bring-up order |
 | [docs/motor-controller.md](docs/motor-controller.md) | Lunox dual motor controller interface notes (from the vendor datasheet image) |
 
@@ -18,9 +22,9 @@ motors. The driver interface is a **web page hosted by the ESP32** and used from
 
 ```
 SkidSteerRC/
-├── docs/            Architecture and hardware notes (this phase)
-├── firmware/        ESP32 firmware (PlatformIO)            - not yet created
-├── firmware/data/   Web UI served from LittleFS            - not yet created
+├── AGENTS.md        Rules for AI sessions and kid-friendly coding style
+├── docs/            Architecture, wiring, software design, guides
+├── firmware/        ESP32 firmware (PlatformIO, src/*.cpp)  - not yet created
 ├── hardware/        Wiring diagrams, BOM, schematics       - not yet created
 └── mechanical/      Chassis / drivetrain drawings, CAD     - not yet created
 ```
