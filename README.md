@@ -4,7 +4,8 @@ A large, high-power skid-steer RC vehicle driven by an **ESP32** and a dual-chan
 brushed-DC motor controller (Lunox), powered from a **48 V** battery with two **1000 W / 48 V**
 motors. The driver interface is a **web page hosted by the ESP32** and used from a phone browser.
 
-> **Status:** Documentation / architecture phase. No firmware or hardware has been built yet.
+> **Status:** Firmware v0.2 written and builds (`pio run` in `firmware/`). Not yet tested on hardware or phones.
+> No hardware has been built yet.
 
 ## Documentation
 
@@ -18,13 +19,13 @@ motors. The driver interface is a **web page hosted by the ESP32** and used from
 | [docs/wiring.md](docs/wiring.md) | Full wiring schematic ([SVG](docs/images/wiring-schematic.svg)), netlist, ESP32 pin map, bring-up order |
 | [docs/motor-controller.md](docs/motor-controller.md) | Lunox dual motor controller interface notes (from the vendor datasheet image) |
 
-## Planned repository layout
+## Repository layout
 
 ```
 SkidSteerRC/
 ├── AGENTS.md        Rules for AI sessions and kid-friendly coding style
 ├── docs/            Architecture, wiring, software design, guides
-├── firmware/        ESP32 firmware (PlatformIO, src/*.cpp)  - not yet created
+├── firmware/        ESP32 firmware (PlatformIO, src/*.cpp)
 ├── hardware/        Wiring diagrams, BOM, schematics       - not yet created
 └── mechanical/      Chassis / drivetrain drawings, CAD     - not yet created
 ```

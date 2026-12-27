@@ -3,8 +3,8 @@
 "Flashing" means copying the car's program onto the ESP32 over a USB cable. You do this the first time, and
 again after every change to the code.
 
-> **Status:** the firmware does not exist yet. These steps are the plan and will be checked against the real
-> project when the code is written. Steps 1 to 3 (tools and driver) can be done now.
+> **Status:** the firmware exists and `pio run` builds it. Uploading to a real ESP32 has not been tried yet, so tell
+> the owner if a step here does not match what you see.
 
 ## Safety first
 
@@ -44,11 +44,11 @@ The project settings are in `platformio.ini`. It will look like this:
 
 ```
 [env:esp32dev]
-platform = espressif32
+platform = espressif32@6.12.0
 board = esp32dev
 framework = arduino
 monitor_speed = 115200
-lib_deps = links2004/WebSockets
+lib_deps = links2004/WebSockets@2.7.3
 ```
 
 ## 3. Plug in the ESP32 (and the USB driver)

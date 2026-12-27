@@ -3,10 +3,8 @@
 This guide is for you, the driver and builder. You do **not** need AI to change the car's program. Pick what you
 want to do from the lists below, open the file, change one thing, and upload.
 
-> **Status:** the program has not been written yet. This guide describes the planned files from
-> [software-architecture.md](software-architecture.md). When the code exists, the file names and settings
-> below are what you will find. If something here does not match the code, tell the project owner so we can fix
-> the guide.
+> **Status:** the program is written (v0.2) but has not been tested on the car yet. If something here does not match
+> the code, tell the project owner so we can fix the guide.
 
 Before you start:
 
@@ -82,8 +80,8 @@ Open `firmware/src/config.h`. Each setting is one line with a comment. Change th
 
 - **Starting value:** `DEFAULT_MAX_SPEED_PERCENT` in `config.h`.
 - **Lowest allowed value:** `LOWEST_MAX_SPEED_PERCENT` in `config.h`.
-- **Where it is applied:** `calculateMotorTargets()` in `motors.cpp`. Find the line that multiplies the slider speed
-  by `maxSpeedPercent` and divides by 100.
+- **Where it is applied:** `applyMaxSpeed()` in `motors.cpp` (called from `calculateMotorTargets()`). Find the line
+  that multiplies the slider speed by `maxSpeedPercent` and divides by 100.
 - **Where it is saved:** `saveMaxSpeed()` in `saved.cpp`.
 - **The Settings screen:** the "Settings" section of `web_page.h` (look for `maxSpeedSlider`).
 
@@ -113,7 +111,7 @@ than 150 or the car will think the phone has gone quiet.
 
 ### Change how the car speeds up and slows down
 
-In `motors.cpp`, function `calculateMotorTargets()` has a step called "ramp". Speeding up moves a little at a
+In `motors.cpp`, function `calculateRampedSpeed()` does the "ramp". Speeding up moves a little at a
 time, by `RAMP_PERCENT_PER_STEP`. Slowing down and stopping are instant. **Do not change slowing down to be gradual**
 (safety rule 4 below).
 

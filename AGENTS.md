@@ -14,6 +14,7 @@ ESP32. **Young kids (about 12) will drive it and will edit the code themselves, 
 | [docs/flashing.md](docs/flashing.md) | How to build and flash the ESP32 |
 | [docs/wiring.md](docs/wiring.md) | Pins, contactors, power chain (the software must match it) |
 | [docs/architecture.md](docs/architecture.md) | Whole-vehicle architecture and risks |
+| [docs/mechanical.md](docs/mechanical.md) | Mechanical concept drawings: wheels, motors, battery, chain, layout |
 | [docs/motor-controller.md](docs/motor-controller.md) | Motor controller truth table and limits |
 
 If code and the documents disagree, **stop and fix one of them on purpose**. Never leave them out of step.
@@ -35,6 +36,7 @@ Full list in [docs/software-architecture.md](docs/software-architecture.md#4-saf
    (the phone asking "is there internet?") must never count as a driver or as a "still alive" message.
 10. The loop never blocks: no `delay()` longer than 5 ms, no waiting loops.
 11. The watchdog stays enabled.
+12. After POWER ON or any brake, the sliders must be let go once before the car moves (`slidersMustReturnToZero`).
 
 **Do not remove or weaken a safety rule or its tests without the owner's explicit approval.**
 If a requested feature conflicts with one, say so and ask.
@@ -53,8 +55,8 @@ plain functions with simple arguments, simple global values, and `String` for me
 
 **Not allowed** (ask the owner first): classes, structs-with-methods, templates, pointers (beyond the `const char*`
 that libraries need), references, `new`/`delete`, lambdas, `std::` containers, ternary chains, bit tricks,
-macros, operator overloading, `auto`, function pointers (the unavoidable WebSocket event callback is the one
-exception and is explained in a comment).
+macros, operator overloading, `auto`, function pointers (the unavoidable WebSocket event callback and the web-server page
+handlers are the exceptions; each is explained in a comment).
 
 **Rules:**
 
@@ -83,7 +85,7 @@ exception and is explained in a comment).
   web server must redirect unknown pages to `http://<CAR_IP_ADDRESS>/` by IP, not by name. See
   [docs/software-architecture.md](docs/software-architecture.md#91-captive-portal).
 
-## 4. Where things live (planned layout)
+## 4. Where things live
 
 ```
 firmware/platformio.ini
@@ -123,7 +125,8 @@ you must, update the guide too.
 
 ## 6. Current status and open questions
 
-- Phase: documentation. No firmware exists yet.
+- Phase: firmware v0.2 written; it builds with `pio run`. **Not yet tested on the bench or on a phone.** `TEST_MODE` is
+  `true`. `BATTERY_VOLTAGE_SCALE` is a placeholder (POWER ON ends in ERROR until it is measured).
 - Owner's choices: PlatformIO in VS Code; open Wi-Fi hotspot `SkidSteerRC`; no Settings PIN; slider release
   coasts; timeout 300 ms (to be tuned); POWER ON/OFF button; embedded web page.
 - Unknown: gear ratio and wheel size (so max speed is a percent, not mph), battery BMS limits, controller

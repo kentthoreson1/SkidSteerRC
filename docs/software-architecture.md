@@ -1,7 +1,8 @@
 # Software Architecture
 
-Status: **design (v0.1)**. No firmware exists yet. This document is the source of truth for how the firmware and
-web page will work. Related documents:
+Status: **v0.2: the firmware is written and builds with PlatformIO. It is not yet tested on the car (the bench tests
+in section 14 are still to do).** This document is the source of truth for how the firmware and web page work.
+Related documents:
 
 | Document | Read it for |
 |----------|-------------|
@@ -40,7 +41,7 @@ explicitly answered by the owner and can be changed. Change them here first, the
 | 11 | The web page is **embedded in a code file** (`web_page.h`) | One Upload flashes everything; no extra file-system upload step |
 | 12 | **WebSocket** between phone and car, plain text messages | Instant "connection lost" detection; text is easy to read |
 | 13 | **One driver at a time** | Two phones must never fight over the motors. Also limits an unwanted joiner on the open Wi-Fi |
-| 14 | `TEST_MODE` setting: when on, nothing moves and motor commands are printed to the Serial Monitor | Kids can develop with the car unplugged |
+| 14 | `TEST_MODE` setting: when on, nothing moves and motor commands are printed to the Serial Monitor. The contactors are not switched either, the E-stop is ignored and the battery voltage is pretended (`TEST_MODE_BATTERY_VOLTS`), so POWER ON works with the car unplugged | Kids can develop with the car unplugged. Bring-up steps that need the real contactors and E-stop (wiring.md section 7, steps 3 and 6) need `TEST_MODE = false` with the motors disconnected |
 | 15 | Audience: kids about **12**, first-time coders | Sets the coding rules in [AGENTS.md](../AGENTS.md) |
 | 16 | Phones and tablets: **iPhone, Android, and probably iPad** | Page must work in Safari and Chrome, landscape, multi-touch |
 | 17 | **Captive portal:** joining the Wi-Fi pops up the drive page automatically, and typing any web address in a browser lands on it. See [section 9.1](#91-captive-portal) | Kids should never have to type `192.168.4.1` |
@@ -94,6 +95,7 @@ in [AGENTS.md](../AGENTS.md).
 | S9 | **Stopping is never ramped or delayed** | Only speeding up is ramped |
 | S10 | **A frozen program resets itself** (watchdog) | If `loop()` stops running for about 2 seconds the ESP32 restarts, pull-downs brake the motors, contactors open |
 | S11 | **E-stop pressed = no power** | The hardware cuts the coils. Software also sees `ESTOP_SENSE` and refuses to power on until released |
+| S12 | **Sliders must be let go before the car moves** | After POWER ON, and after any brake (timeout, STOP, fault), the car ignores the sliders until both have been at 0 once. A finger that is still down can never start the car by itself |
 
 Reminder: the **hardware E-stop and pull-downs** (see [wiring.md](wiring.md)) are the real last line of defence.
 The software is the first line, not the only one.
@@ -118,20 +120,22 @@ The software is the first line, not the only one.
 `loop()` repeats forever. Each pass:
 
 ```
+0. Tell the watchdog we are alive  -> safety:   feedWatchdog()
 1. Answer web page requests       -> captive_portal: handleWebRequests()
 2. Listen for the phone            -> network:  readMessagesFromPhone()
 3. Check the connection is alive   -> safety:   checkForLostConnection()
 4. Run the power-on sequence       -> power:    updatePowerSequence()
-5. Decide what each side should do -> motors:   (see section 6)
+5. Decide what each side should do -> motors:   calculateMotorTargets()  (see section 6)
 6. Send it to the motor controller -> motors:   driveMotors()
 7. Tell the phone how we are doing -> network:  sendStatusToPhone()  (4 times a second)
+8. Blink the status light          -> power:    updateStatusLed()
 ```
 
 Rules for the loop:
 
 - **Never use `delay()` longer than 5 ms** anywhere. The loop must run hundreds of times a second so the car can
   react. Use the pattern "has enough time passed?" with `millis()` instead (examples in the code).
-- Steps 5 and 6 run every **20 ms** (50 times a second).
+- Steps 5 and 6 run every **20 ms** (50 times a second); `isTimeToUpdateMotors()` says when.
 - Step 1 (`handleWebRequests()`) answers the web server **and** the captive-portal DNS server. Both are
   non-blocking: they only do work if a request is waiting.
 - Every step is a small function with a clear name.
@@ -180,7 +184,11 @@ Because coasting lets a heavy car keep rolling (and roll downhill), failures alw
 guide tells drivers to use the STOP button for a hard stop.
 
 When switching direction, the side first goes to stop for about 100 ms so the motor is not slammed
-from forward into reverse.
+from forward into reverse. Any change of the A1/A2 pins writes the pin that goes to 0 first, so `A1 = A2 = 1` does
+not happen even for a microsecond.
+
+**Sliders must be let go first (S12).** `slidersMustReturnToZero` is set at boot, whenever the car brakes, and
+when POWER ON finishes. While it is set the sliders count as 0. It clears when both sliders are at 0.
 
 ## 7. Power sequence (POWER ON / OFF)
 
@@ -208,6 +216,10 @@ stateDiagram-v2
 
 The motors may only move in the **ON** state. In every other state the target speed is forced to 0.
 
+POWER ON in detail: K2 closes; when the voltage reaches `PRECHARGE_DONE_VOLTS`, K1 closes; K2 stays closed for
+`CONTACTOR_OVERLAP_MS` (so K1 is surely closed) and then opens; the state becomes ON. The state is still
+PRECHARGE during that short overlap. In `TEST_MODE` no contactor pin is driven.
+
 ## 8. Phone to car messages
 
 Plain text, parts separated by commas. A WebSocket on port 81 is used. The page connects to
@@ -226,6 +238,8 @@ address is changed in `config.h`.
 
 ### Car to phone
 
+The car sends `T` only to the driving phone.
+
 | Message | Meaning | When sent |
 |---------|---------|-----------|
 | `T,<state>,<volts>,<maxSpeed>` | Status. `state` is `OFF`, `STARTING`, `ON`, `ERROR` or `ESTOP`. Example `T,ON,51.8,30` | 4 times a second |
@@ -235,7 +249,10 @@ Rules for messages:
 
 - The car **checks every number** (a bad or missing number is ignored; out-of-range numbers are clamped).
 - Unknown messages are ignored.
-- Only the driving phone can send commands. Anyone else gets `BUSY`.
+- Only the driving phone can send commands. Anyone else gets `BUSY`. A phone becomes the driver when its
+  WebSocket connects and nobody is driving. The page closes its connection when it gets `BUSY`, and tries again
+  every second, so it takes over when the slot is freed.
+- Messages longer than `MAX_MESSAGE_LENGTH` (40) are ignored.
 - Only `D` messages count as "still alive". Settings or other traffic must not keep the car moving.
 
 ## 9. The web page
@@ -341,7 +358,7 @@ It cannot be raised above 100 or lowered below 10.
 
 Settings that kids edit in code (Wi-Fi name, timeouts, pins) live in `config.h` and `pins.h`, not in flash.
 
-## 11. Planned files
+## 11. Files
 
 The project is a **PlatformIO** project (open the `firmware` folder in VS Code). It uses plain `.cpp` and `.h`
 files. PlatformIO's handling of several `.ino` files is not reliable, so none are used.
@@ -365,6 +382,8 @@ firmware/
     web_page.h          the web page (HTML, CSS, JavaScript)
 ```
 
+`firmware/.gitignore` keeps the `.pio` build folder out of git.
+
 How the files fit together (kept simple on purpose):
 
 - **`car.h` is the one header every `.cpp` file includes.** It lists every function ("these exist") and every
@@ -379,15 +398,16 @@ Function names (the "map" the guide and the code share; keep them stable):
 | File | Functions |
 |------|-----------|
 | `main.cpp` | `setup()`, `loop()` |
-| `network.cpp` | `startWifiHotspot()`, `startWebSocket()`, `readMessagesFromPhone()`, `handleDriveMessage()`, `handlePowerMessage()`, `handleSettingsMessage()`, `sendStatusToPhone()` |
-| `captive_portal.cpp` | `startWebServer()`, `startCaptivePortal()`, `handleWebRequests()`, `sendDrivePage()`, `redirectToDrivePage()` |
-| `safety.cpp` | `checkForLostConnection()`, `stopEverything()` |
-| `power.cpp` | `setupPower()`, `requestPowerOn()`, `requestPowerOff()`, `updatePowerSequence()`, `isPowerOn()` |
-| `motors.cpp` | `setupMotors()`, `calculateMotorTargets()`, `driveMotors()`, `setOneMotor()`, `brakeAllMotors()` |
+| `network.cpp` | `startWifiHotspot()`, `startWebSocket()`, `readMessagesFromPhone()`, `handleDriveMessage()`, `handlePowerMessage()`, `handleSettingsMessage()`, `sendStatusToPhone()`. Helpers: `handleWebSocketEvent()`, `handlePhoneConnected()`, `handlePhoneDisconnected()`, `handleTextMessage()`, `sendBusyMessage()`, `isWholeNumber()` |
+| `captive_portal.cpp` | `startWebServer()`, `startCaptivePortal()`, `handleWebRequests()`, `sendDrivePage()`, `redirectToDrivePage()`, `sendNoIcon()` |
+| `safety.cpp` | `checkForLostConnection()`, `stopEverything()`, `startWatchdog()`, `feedWatchdog()`, `driveMessagesAreFresh()`, `freeDriverSlot()` |
+| `power.cpp` | `setupPower()`, `requestPowerOn()`, `requestPowerOff()`, `updatePowerSequence()`, `isPowerOn()`. Helpers: `updatePrecharge()`, `isEstopPressed()`, `getPowerStateName()`, `openBothContactors()`, `updateStatusLed()` |
+| `motors.cpp` | `setupMotors()`, `calculateMotorTargets()`, `driveMotors()`, `setOneMotor()`, `brakeAllMotors()`. Helpers: `applyDeadZone()`, `applyMaxSpeed()`, `calculateRampedSpeed()`, `getDirection()`, `updateLeftSide()`, `updateRightSide()`, `rememberLeftDirection()`, `rememberRightDirection()`, `isTimeToUpdateMotors()`, `describeMotorCommand()` |
 | `battery.cpp` | `readBatteryVolts()` |
 | `saved.cpp` | `loadSavedSettings()`, `saveMaxSpeed()` |
+| `shared_values.cpp` | `keepInRange()` |
 
-Libraries (`platformio.ini`): board `esp32dev`, framework `arduino`, and **WebSockets by Markus Sattler**
+Libraries (`platformio.ini`): platform `espressif32@6.12.0` (pinned; Arduino core 2.0.17), board `esp32dev`, framework `arduino`, and **WebSockets by Markus Sattler**
 (`links2004/WebSockets`) as the only extra library. The web server (`WebServer`), `DNSServer`, `WiFi` and
 `Preferences` come with the ESP32 board package. Adding another library needs the owner's approval.
 
@@ -395,12 +415,15 @@ Libraries (`platformio.ini`): board `esp32dev`, framework `arduino`, and **WebSo
 
 | Name | Default | Meaning |
 |------|---------|---------|
-| `TEST_MODE` | `true` until bench testing is done | `true` = nothing moves, motor commands print to the Serial Monitor |
+| `TEST_MODE` | `true` until bench testing is done | `true` = nothing moves, motor commands print to the Serial Monitor; contactors not switched, E-stop ignored, voltage pretended |
+| `TEST_MODE_BATTERY_VOLTS` | 50.0 | The pretend battery voltage in test mode |
 | `WIFI_NAME` / `WIFI_PASSWORD` | `SkidSteerRC` / empty (open network) | Car's hotspot. A password needs 8+ characters; empty means no password |
 | `CAR_IP_ADDRESS` | `192.168.4.1` | The car's address on its own Wi-Fi (the ESP32 default) |
+| `CAR_SUBNET_MASK` | `255.255.255.0` | Goes with `CAR_IP_ADDRESS` |
+| `WEB_SERVER_PORT` / `WEBSOCKET_PORT` / `DNS_SERVER_PORT` | 80 / 81 / 53 | Ports. The page uses 81 too |
 | `CAPTIVE_PORTAL_ENABLED` | `true` | `true` = the drive page pops up by itself and every web address leads to it |
 | `DEFAULT_MAX_SPEED_PERCENT` | 30 | Used until a max speed is saved |
-| `LOWEST_MAX_SPEED_PERCENT` | 10 | Settings cannot go below this |
+| `LOWEST_MAX_SPEED_PERCENT` / `HIGHEST_MAX_SPEED_PERCENT` | 10 / 100 | Settings cannot go below / above this |
 | `CONNECTION_TIMEOUT_MS` | 300 | No drive message for this long = brake |
 | `DRIVER_DROP_MS` | 3000 | No drive message for this long = power off and free the driver slot |
 | `DEAD_ZONE_PERCENT` | 5 | Slider values smaller than this count as 0 |
@@ -409,8 +432,19 @@ Libraries (`platformio.ini`): board `esp32dev`, framework `arduino`, and **WebSo
 | `PWM_FREQUENCY_HZ` | 20000 | Motor PWM frequency |
 | `MAX_DUTY_PERCENT` | 98 | Controller limit |
 | `LEFT_MOTOR_REVERSED` / `RIGHT_MOTOR_REVERSED` | `false` | Flip if a motor spins the wrong way |
+| `MOTOR_UPDATE_MS` | 20 | How often the motor speeds are worked out |
+| `WATCHDOG_TIMEOUT_SECONDS` | 2 | `loop()` stuck this long = the ESP32 restarts |
+| `PWM_RESOLUTION_BITS` / `PWM_MAX_VALUE` | 10 / 1023 | PWM steps. The two must match |
+| `LEFT_PWM_CHANNEL` / `RIGHT_PWM_CHANNEL` | 0 / 1 | ESP32 PWM channels |
 | `PRECHARGE_TIME_LIMIT_MS` | 1000 | Power-on fails if the voltage does not rise in this time |
-| `BATTERY_VOLTAGE_SCALE` | measured | Number that turns the sensor reading into volts |
+| `PRECHARGE_DONE_VOLTS` | 43.0 | Precharge is finished at this voltage (about 90 % of the pack) |
+| `CONTACTOR_OVERLAP_MS` | 100 | K2 stays closed this long after K1 closes |
+| `BATTERY_VOLTAGE_SCALE` | **1.0 placeholder** | Pin volts x this = battery volts. **Not measured yet.** With 1.0, POWER ON ends in ERROR on purpose. Measure and set it before the first real power-on |
+| `BATTERY_SAMPLES` | 8 | Readings averaged per voltage |
+| `STATUS_SEND_MS` | 250 | How often `T` is sent |
+| `MAX_MESSAGE_LENGTH` | 40 | Longer messages are ignored |
+| `LED_SLOW_BLINK_MS` / `LED_FAST_BLINK_MS` | 1000 / 150 | Status LED: slow = OFF, fast = STARTING/ERROR/ESTOP, solid = ON |
+| `SERIAL_SPEED` / `SAVED_SETTINGS_NAME` | 115200 / `skidsteer` | Serial Monitor speed; name of the saved-settings area |
 
 ## 13. Future work (not in the first version)
 
@@ -449,5 +483,8 @@ There is no automatic test system. Use this list. Wheels off the ground, first w
 | 19 | Phone A is driving. Phone B joins the Wi-Fi and its popup opens | Phone A keeps control; B gets `BUSY` only if it opens the sliders; no brake or stutter on A |
 | 20 | Close the popup while driving | Car brakes within 300 ms (same as test 3) |
 | 21 | Set `CAPTIVE_PORTAL_ENABLED` to `false` | No popup, but `http://192.168.4.1` still works |
+
+| 22 | Press POWER ON with a slider held, then let go and push again | The car does not move until the slider has been let go once (S12) |
+| 23 | Watch the Serial Monitor at start-up | `Watchdog is on` appears |
 
 Safety tests 1 to 6, 11 and 14 must pass before every driving day.
